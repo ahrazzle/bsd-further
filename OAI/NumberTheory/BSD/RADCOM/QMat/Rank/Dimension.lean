@@ -232,13 +232,6 @@ theorem rank_eq_card_row_iff [Finite κ] : A.rank = Nat.card κ ↔ A.IsFullRow 
   IsFullRow.rank_eq
 ⟩
 
-variable {C : QMat κ δ}
-
-theorem rank_eq_add_iff_of_colSpace_eq_sup (he : C.colSpace = A.colSpace ⊔ B.colSpace)
-    : C.rank = A.rank + B.rank ↔ Disjoint A.colSpace B.colSpace := by
-  simpa only [rank_adj, disjoint_rowSpace_adj_adj] using
-    rank_eq_add_iff_of_rowSpace_eq_sup (colSpace_eq_sup_iff.mp he)
-
 end
 
 section Products

@@ -178,12 +178,6 @@ def fee (q : Param) (J d b w n : ℝ) : ℝ :=
 
 lemma one_le_H : (1 : ℝ) ≤ H q := by exact_mod_cast NeZero.pos (H q)
 
-/-- `H = X ^ t ≥ X ≥ 2`. -/
-lemma two_le_H : (2 : ℝ) ≤ H q := by
-  have ht : 1 ≤ q.t := (by norm_num : 1 ≤ 10 ^ 100).trans q.t_ge
-  rw [H_real]
-  exact le_trans (by linarith [X_ge q]) (le_self_pow₀ q.one_lt_X.le (by omega))
-
 /-- `log (H ^ 2) ≥ 0` and `4 * H * d * b ≥ 1`, so `scale ≥ 1000 * 1 * 1`. -/
 lemma scale_one {d b : ℝ} (hd : 1 ≤ d) (hb : 1 ≤ b) : 1 ≤ scale q d b := by
   have hH := one_le_H q

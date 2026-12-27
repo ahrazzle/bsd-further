@@ -157,10 +157,4 @@ instance : (kappa G).IsInvInvariant where
       (((volume : Measure ℝ).measurePreserving_neg.prod G.haar.measurePreserving_inv).comp
         kappa_toProd)).map_eq
 
-lemma integral_kappa {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : Z G → E}
-    (hf : Integrable f (kappa G)) :
-    ∫ z, f z ∂kappa G = ∫ t, ∫ g, f ⟨t,g⟩ ∂G.haar :=
-  (Z.equivProd.symm.toHomeomorph.measurableEmbedding.integral_map f).trans
-    (integral_prod _ (kappa_fromProd.integrable_comp_of_integrable hf))
-
 end OAI.NumberTheory.BSD.RADCOM

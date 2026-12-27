@@ -233,10 +233,6 @@ lemma mass_hi : mass n j ≤ 1 := by
   rw [Finset.prod_const_one]
   lcash only [Nat.factorial_pos (g+2)]
 
-lemma sd_lo : T g n ^ (-0.1 : ℝ) ≤ sd n j := by
-  unfold sd
-  lcash only [h.mass_lo, h.g_le, h.huge, h.N_lo, h.T_lo]
-
 lemma sd_hi : sd n j ≤ 1 := by
   unfold sd
   lcash only [h.mass_hi]

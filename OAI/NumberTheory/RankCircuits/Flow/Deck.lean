@@ -327,9 +327,5 @@ theorem retime_sum (s : Finset ι) (x : ι → Deck F A) (h)
 
 def flip : Deck F A := x.map (- AddMonoidHom.id _)
 
-theorem map_opposite (f : A →+ B) : x.map (-f) = (x.map f).flip := by
-  rw [flip, map_map]
-  rfl
-
 end Deck
 end OAI.NumberTheory.RankCircuits.Flow

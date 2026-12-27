@@ -27,12 +27,6 @@ variable {r : z.Pen p}
 @[internal] def draft (s : Slot) : z.soil p :=
   (z.stroke 1).pen.pull (z.baseboard s)
 
-lemma draft_eq (s) : z.draft (p := p) s = z.stroke 7 ◃ z.plain s := by
-  rw [draft,Wind.pull,baseboard,show (8:ℕˢ) = 1+7 by norm_num, stroke_add,Wind.mul,Wind.inv]
-
-lemma base_draft (s) : z.baseboard (p := p) s ≤ z.draft s := by
-  rw [draft_eq]; exact z.stroke_anti (by norm_num) _
-
 lemma Prepaid.base {z : Boat} {r : z.Pen p} (h : z.Prepaid s r) :
     r.Sends (z.baseboard s) (z.draft s) := by
   rw [draft,←Rod.pull_iff,←Rod.mul_pull,Rod.pull_iff]

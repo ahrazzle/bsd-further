@@ -238,10 +238,6 @@ theorem colSpace_eq_map (A : QMat κ ι) :
   rw [Submodule.mem_map_equiv, ← colLE_iff_mem, ← rowLE_iff_mem]
   exact rowLE_adj_adj.symm
 
-theorem colLE_iff_cols : A.ColLE B ↔ ∀ i : ι, (A * unitCol i).ColLE B := by
-  simpa only [← adj_unitCol, ← adj_mul, rowLE_adj_adj] using
-    rowLE_iff_rows (A := A.adj) (B := B.adj)
-
 theorem colLE_iff_space_le : A.ColLE B ↔ A.colSpace ≤ B.colSpace := by
   rw [← rowLE_adj_adj, rowLE_iff_space_le, colSpace_eq_map, colSpace_eq_map]
   exact (Submodule.orderIsoMapComap adjLinearEquiv).le_iff_le.symm
@@ -349,11 +345,6 @@ theorem Rows.rowSpace_pick {s} (h : A.Rows s) : (pick s * A).rowSpace = A.rowSpa
   rw [rowSpace_eq_iff]
   refine ⟨mul_rowLE .., (pick s).adj, ?_⟩
   rw [← mul_assoc, adj_mul_pick, h.diagId_mul]
-
-theorem Cols.colSpace_pick {s} (h : A.Cols s) : (A * (pick s).adj).colSpace = A.colSpace := by
-  rw [colSpace_eq_iff]
-  refine ⟨mul_colLE .., pick s, ?_⟩
-  rw [mul_assoc, adj_mul_pick, h.mul_diagId]
 
 instance (A : QMat ι κ) : FiniteDimensional ℝ A.rowSpace := by
   obtain ⟨s, h⟩ := A.exists_rows
